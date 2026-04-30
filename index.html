@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Mapa en tiempo real</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+  <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+</head>
+<body>
+
+<h2>🚗 Vehículos en tiempo real</h2>
+<div id="map" style="height: 500px;"></div>
+
+<script>
+  const map = L.map('map').setView([4.65, -74.1], 13);
+
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: 'Map data'
+  }).addTo(map);
+
+  const markers = {};
+
+  const socket = new WebSocket("ws://localhost:8000/ws");
+
+  socket.onmessage = function(event) {
+    const data = JSON.parse(event.data);
+
+    const id = data.vehiculo;
+    const lat = data.lat;
+    const lon = data.lon;
+
+    if (markers[id]) {
+      markers[id].setLatLng([lat, lon]);
+    } else {
+      markers[id] = L.marker([lat, lon]).addTo(map)
+        .bindPopup(id);
+    }
+  };
+</script>
+
+</body>
+</html>
